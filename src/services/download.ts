@@ -2,9 +2,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { StorageAccessFramework } from 'expo-file-system/legacy';
 import * as MediaLibrary from 'expo-media-library';
 import { Platform } from 'react-native';
-import { DownloadableMedia, DownloadRecord, YouTubeVideo } from '../types';
+import { DownloadableMedia, DownloadRecord } from '../types';
 import { addDownload, getSettings } from './storage';
-import { getYouTubeMediaModule, YouTubeTransferProgress } from '../../modules/youtube-media';
 
 function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -17,7 +16,7 @@ function getExtension(media: DownloadableMedia): string {
 function generateFilename(media: DownloadableMedia, index?: number): string {
   const timestamp = Date.now();
   const ext = getExtension(media);
-  const prefix = media.source === 'youtube' ? 'youtube_' : media.username ? `${media.username}_` : '';
+  const prefix = media.username ? `${media.username}_` : '';
   const suffix = index !== undefined ? `_${index + 1}` : '';
   return `${prefix}${timestamp}${suffix}.${ext}`;
 }
@@ -126,70 +125,10 @@ async function saveDownloadedMedia(
     downloadedAt: Date.now(),
     instagramUsername: media.username,
     caption: media.caption,
-    source: media.source ?? 'instagram',
-    author: media.author,
   };
 
   await addDownload(record);
   return record;
-}
-
-export async function downloadYouTubeVideo(
-  video: YouTubeVideo,
-  onProgress: (progress: number | null, status: string) => void
-): Promise<DownloadRecord> {
-  const native = getYouTubeMediaModule();
-  await ensurePermissions();
-  if (!FileSystem.cacheDirectory) throw new Error('Download cache is unavailable.');
-
-  const media: DownloadableMedia = {
-    type: 'video',
-    url: video.videoUrl,
-    sourceUrl: video.sourceUrl,
-    source: 'youtube',
-    caption: video.title,
-    author: video.author,
-    thumbnailUrl: video.thumbnailUrl,
-  };
-  const filename = generateFilename(media);
-  const prefix = `${FileSystem.cacheDirectory}${generateId()}`;
-  const videoUri = video.audioUrl ? `${prefix}_video` : `${FileSystem.cacheDirectory}${filename}`;
-  const audioUri = `${prefix}_audio`;
-  const outputUri = `${FileSystem.cacheDirectory}${filename}`;
-  if (!video.videoBytes || (video.audioUrl && !video.audioBytes)) {
-    throw new Error('YouTube did not provide complete stream sizes. This video cannot be downloaded reliably.');
-  }
-  const expectedTotal = video.videoBytes + (video.audioBytes ?? 0);
-  let downloadedBytes = 0;
-
-  const downloadStream = async (url: string, uri: string, status: string, expectedBytes?: number) => {
-    if (!expectedBytes) throw new Error('YouTube did not provide a valid stream size.');
-    onProgress(downloadedBytes / expectedTotal, status);
-    const subscription = native.addListener('onDownloadProgress', (progress: YouTubeTransferProgress) => {
-      if (progress.uri === uri) {
-        onProgress(Math.min(1, (downloadedBytes + progress.bytesWritten) / expectedTotal), status);
-      }
-    });
-    try {
-      await native.download(url, uri, expectedBytes);
-    } finally {
-      subscription.remove();
-    }
-    downloadedBytes += expectedBytes;
-  };
-
-  try {
-    await downloadStream(video.videoUrl, videoUri, `Downloading ${video.quality} video...`, video.videoBytes);
-    if (video.audioUrl) {
-      await downloadStream(video.audioUrl, audioUri, 'Downloading audio...', video.audioBytes);
-      onProgress(null, 'Combining video and audio without quality loss...');
-      await native.merge(videoUri, audioUri, outputUri);
-    }
-    onProgress(null, 'Saving video...');
-    return await saveDownloadedMedia(outputUri, media, filename);
-  } finally {
-    await Promise.all([...new Set([videoUri, audioUri, outputUri])].map(removeCacheFile));
-  }
 }
 
 export function formatFileSize(bytes: number): string {

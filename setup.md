@@ -13,8 +13,6 @@
 npm install
 ```
 
-The repo includes `.npmrc` with `legacy-peer-deps=true`, so a plain `npm install` handles peer dependencies automatically.
-
 ## Run Tests
 
 ```bash
@@ -31,7 +29,7 @@ Start the Metro bundler:
 npm start
 ```
 
-Run on Android (required for the local `modules/youtube-media` native module):
+Run on Android:
 
 ```bash
 npm run build:android
@@ -47,5 +45,4 @@ npm run web
 
 ## Notes
 
-- Because this project includes a local Expo native module (`modules/youtube-media`), YouTube features require a development build or APK rather than Expo Go.
 - Generated folders (`node_modules/`, `.expo/`, `dist/`, `android/`) are ignored in `.gitignore` and do not need to be committed.

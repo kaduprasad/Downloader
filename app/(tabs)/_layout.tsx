@@ -42,16 +42,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="youtube"
-        options={{
-          title: 'YouTube',
-          href: Platform.OS === 'android' ? undefined : null,
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="logo-youtube" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="downloads"
         options={{
           title: 'Downloads',

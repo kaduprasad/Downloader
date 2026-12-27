@@ -9,8 +9,6 @@ export interface DownloadRecord {
   downloadedAt: number;
   instagramUsername?: string;
   caption?: string;
-  source?: 'instagram' | 'youtube';
-  author?: string;
 }
 
 export interface DownloadableMedia {
@@ -21,25 +19,10 @@ export interface DownloadableMedia {
   height?: number;
   caption?: string;
   username?: string;
-  source?: 'instagram' | 'youtube';
   sourceUrl?: string;
-  author?: string;
 }
 
 export interface InstagramMedia extends DownloadableMedia {}
-
-export interface YouTubeVideo {
-  id: string;
-  sourceUrl: string;
-  title: string;
-  author?: string;
-  thumbnailUrl?: string;
-  videoUrl: string;
-  audioUrl?: string;
-  quality: string;
-  videoBytes?: number;
-  audioBytes?: number;
-}
 
 export interface InstagramPostData {
   shortcode: string;

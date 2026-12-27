@@ -65,9 +65,9 @@ export default function DownloadsScreen() {
     try {
       await Share.share({
         url: item.localUri,
-        message: item.caption || (item.source === 'youtube'
-          ? `Downloaded from YouTube${item.author ? ` - ${item.author}` : ''}`
-          : `Downloaded from @${item.instagramUsername}`),
+        message: item.caption || (item.instagramUsername
+          ? `Downloaded from @${item.instagramUsername}`
+          : 'Downloaded media'),
       });
     } catch {
       // share cancelled
@@ -104,11 +104,6 @@ export default function DownloadsScreen() {
             @{item.instagramUsername}
           </Text>
         ) : null}
-        {item.source === 'youtube' && (
-          <Text style={styles.username} numberOfLines={1}>
-            YouTube{item.author ? ` - ${item.author}` : ''}
-          </Text>
-        )}
         <View style={styles.metaRow}>
           <Text style={styles.metaText}>{formatFileSize(item.fileSize)}</Text>
           <Text style={styles.metaDot}>•</Text>
