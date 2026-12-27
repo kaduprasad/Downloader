@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "SaveGrab",
+    "slug": "instagrab-downloader",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "scheme": "instagrab",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.savegrab.downloader",
+      "infoPlist": {
+        "NSPhotoLibraryAddUsageDescription": "Allow SaveGrab to save downloaded media to your photo library.",
+        "NSPhotoLibraryUsageDescription": "Allow SaveGrab to access your photo library to save downloads."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#000000"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.savegrab.downloader",
+      "permissions": [
+        "INTERNET",
+        "READ_MEDIA_VIDEO",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VISUAL_USER_SELECTED",
+        "ACCESS_MEDIA_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow SaveGrab to save downloaded media.",
+          "savePhotosPermission": "Allow SaveGrab to save downloaded media.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "66c7cdda-72a6-40cd-b579-8566d025479d"
+      }
+    }
+  }
+}
